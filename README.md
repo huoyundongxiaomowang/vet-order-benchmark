@@ -1,7 +1,7 @@
 # VetOrder-Bench v0.2 — 中国宠物临床处方拆解与用药安全公开评测基准
 
 > **开源 · 脱敏 · 零依赖一键复现（共 100 题 = 60 基础单药题 + 40 真实医院复杂处方压力题）**  
-> 由 **EasyChong（易宠）** 临床工程团队发起维护 ｜ 官方网站：[https://www.easychong.cn/](https://www.easychong.cn/)
+> 由 **EasyChong（易宠）** 临床工程团队发起维护 ｜ 官方网站：[https://www.easychong.cn/](https://www.easychong.cn/) ｜ 评测专题：[https://www.easychong.cn/benchmarks/vet-order-safety/](https://www.easychong.cn/benchmarks/vet-order-safety/) ｜ 开源仓库：[https://github.com/huoyundongxiaomowang/vet-order-benchmark](https://github.com/huoyundongxiaomowang/vet-order-benchmark)
 
 ---
 
