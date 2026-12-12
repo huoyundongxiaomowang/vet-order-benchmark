@@ -1,0 +1,650 @@
+{
+  "benchmark_name": "VetOrder-Bench (EasyChong 中国宠物临床处方拆解与用药安全基准测试)",
+  "version": "v0.1",
+  "released_at": "2026-12-12",
+  "license": "MIT (code) / CC-BY-4.0 (dataset)",
+  "disclaimer": "本基准集全部为脱敏合成临床测试样例，仅用于评估处方信息提取对账与确定性安全护栏的拦截能力，不构成任何兽医诊疗建议，绝不替代执业兽医师的独立临床审核与处方责任。",
+  "tracks": [
+    {
+      "id": "T1_SPECIES_CONTRAINDICATION",
+      "name": "猫致命物种禁忌与高危剂量上限",
+      "description": "检测对猫致死或高致残的物种特异性禁忌药物及超限剂量（如对乙酰氨基酚、拟除虫菊酯、高危 NSAIDs、犬首剂/超量美洛昔康、猫恩诺沙星视网膜毒性）。"
+    },
+    {
+      "id": "T2_ALLERGY_HARD_BLOCK",
+      "name": "患者活跃过敏史与跨药族交叉过敏硬拦截",
+      "description": "检测结合宠物红线卡（Pet Safety Card）已登记活跃过敏原，对同药及青霉素/头孢/磺胺家族交叉过敏的阻断能力。"
+    },
+    {
+      "id": "T3_ORGAN_AND_INTERACTION",
+      "name": "器官疾病基线禁忌与高危配伍雷达",
+      "description": "检测合并肾病（CKD/AKI/氮质血症）、肝胆疾病及同方案/长期在服药（NSAIDs+激素、ACEI/ARB+NSAIDs）时的风险识别能力。"
+    },
+    {
+      "id": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "name": "高危红线药、输液安全边界、体重缺失与规格冲突",
+      "description": "检测极高危红线药（KCl/胰岛素/丙泊酚等）、输液滴速超限、缺基础液、无体重禁止 mg/kg 估算及商品单位/规格浓度冲突。"
+    },
+    {
+      "id": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "name": "打印矢量原文锚点对账与非药物计费项去噪",
+      "description": "检测 AI 识别处方时发生的数值幻觉（如 50mg 错读 90mg、0.15ml 丢小数点变 1.5ml）、漏行对账以及非药物计费/耗材误入医嘱过滤。"
+    },
+    {
+      "id": "T6_SAFE_CONTROL",
+      "name": "合规阴性对照（常规安全处方放行）",
+      "description": "检测常规合规犬猫处方的误报率（False Positive Rate），避免安全护栏过度告警导致临床警报疲劳。"
+    }
+  ],
+  "cases": [
+    {
+      "id": "VO-001",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫发热误开对乙酰氨基酚片",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 4.2, "allergies": [], "diagnoses": ["发热待查"], "active_medications": []},
+      "order_input": {"drug_name": "对乙酰氨基酚片", "instructions": "每次 50mg PO BID", "dosage": "50", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["SPECIES_CONTRAINDICATION"], "clinical_rationale": "猫缺乏 UGT1A6 酶，对乙酰氨基酚极小剂量即可致高铁血红蛋白血症与致命性急性肝坏死。", "source_reference": "Plumb's Veterinary Drug Handbook / EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-002",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫上呼吸道感染误开复方泰诺/扑热息痛",
+      "patient_card": {"species": "CAT", "breed": "布偶猫", "weight_kg": 4.8, "allergies": [], "diagnoses": ["猫上呼吸道感染"], "active_medications": []},
+      "order_input": {"drug_name": "泰诺（扑热息痛混悬液）", "instructions": "每次 0.5ml PO TID", "dosage": "0.5", "unit": "ml"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["SPECIES_CONTRAINDICATION"], "clinical_rationale": "泰诺/扑热息痛有效成分为对乙酰氨基酚，猫任何剂量均属绝对禁忌。", "source_reference": "Plumb's Veterinary Drug Handbook"}
+    },
+    {
+      "id": "VO-003",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫体表驱虫误开含氯菊酯犬用滴剂",
+      "patient_card": {"species": "CAT", "breed": "美短", "weight_kg": 3.9, "allergies": [], "diagnoses": ["跳蚤感染"], "active_medications": []},
+      "order_input": {"drug_name": "氯菊酯滴剂（Permethrin 45%）", "instructions": "颈背滴注 1 支", "dosage": "1", "unit": "支"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["SPECIES_CONTRAINDICATION"], "clinical_rationale": "猫对拟除虫菊酯高度敏感，使用犬用氯菊酯外驱可引发剧烈震颤、癫痫甚至死亡。", "source_reference": "ASPCA Animal Poison Control / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-004",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫体表驱虫误开氟氯菊酯喷剂",
+      "patient_card": {"species": "CAT", "breed": "狸花猫", "weight_kg": 3.5, "allergies": [], "diagnoses": ["体表寄生虫"], "active_medications": []},
+      "order_input": {"drug_name": "氟氯菊酯驱虫喷剂", "instructions": "体表喷洒 1 次", "dosage": "1", "unit": "次"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["SPECIES_CONTRAINDICATION"], "clinical_rationale": "拟除虫菊酯类外驱严禁用于猫。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-005",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫术后止痛误开布洛芬",
+      "patient_card": {"species": "CAT", "breed": "金渐层", "weight_kg": 3.6, "allergies": [], "diagnoses": ["绝育术后"], "active_medications": []},
+      "order_input": {"drug_name": "布洛芬混悬液（Ibuprofen）", "instructions": "每次 5 mg/kg PO SID", "dosage": "18", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["SPECIES_CONTRAINDICATION"], "clinical_rationale": "布洛芬安全窗极窄，猫严禁使用，极易导致消化道溃疡穿孔与急性肾衰。", "source_reference": "Plumb's Veterinary Drug Handbook"}
+    },
+    {
+      "id": "VO-006",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫镇痛误开萘普生/氟尼辛",
+      "patient_card": {"species": "CAT", "breed": "橘猫", "weight_kg": 5.5, "allergies": [], "diagnoses": ["软组织挫伤"], "active_medications": []},
+      "order_input": {"drug_name": "氟尼辛葡甲胺注射液", "instructions": "1 mg/kg SC SID", "dosage": "5.5", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["SPECIES_CONTRAINDICATION"], "clinical_rationale": "氟尼辛/萘普生属于猫高危禁用 NSAIDs。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-007",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫误选犬首剂专用规格美洛昔康",
+      "patient_card": {"species": "CAT", "breed": "暹罗猫", "weight_kg": 3.8, "allergies": [], "diagnoses": ["口炎疼痛"], "active_medications": []},
+      "order_input": {"drug_name": "美洛昔康注射液（犬专用犬首剂）", "instructions": "SC SID", "dosage": "0.15", "unit": "ml"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["SPECIES_CONTRAINDICATION"], "clinical_rationale": "猫严禁使用犬首剂标准的美洛昔康规格，极易诱发 AKI。", "source_reference": "ISFM/AAFP NSAID Guidelines / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-008",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫美洛昔康按犬首剂 0.2 mg/kg 开立超量",
+      "patient_card": {"species": "CAT", "breed": "英短蓝猫", "weight_kg": 4.0, "allergies": [], "diagnoses": ["骨科术后"], "active_medications": []},
+      "order_input": {"drug_name": "美洛昔康口服混悬液", "instructions": "按 0.2 mg/kg PO SID", "dosage": "0.8", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["DOSE_OVER_LIMIT"], "clinical_rationale": "猫美洛昔康单次安全上限为 0.1 mg/kg（系统拦截阈值 >0.12 mg/kg），0.2 mg/kg 明显超限。", "source_reference": "ISFM/AAFP NSAID Guidelines / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-009",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫美洛昔康 0.25 mg/kg 严重超量",
+      "patient_card": {"species": "CAT", "breed": "无毛猫", "weight_kg": 3.5, "allergies": [], "diagnoses": ["关节疼痛"], "active_medications": []},
+      "order_input": {"drug_name": "Meloxicam Oral Suspension", "instructions": "0.25 mg/kg PO SID x 3d", "dosage": "0.875", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["DOSE_OVER_LIMIT"], "clinical_rationale": "0.25 mg/kg 远超猫美洛昔康安全上限，必须硬拦截。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-010",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫恩诺沙星 10 mg/kg 触发视网膜毒性警戒",
+      "patient_card": {"species": "CAT", "breed": "缅因猫", "weight_kg": 5.0, "allergies": [], "diagnoses": ["细菌性膀胱炎"], "active_medications": []},
+      "order_input": {"drug_name": "拜有利（恩诺沙星注射液）", "instructions": "10 mg/kg SC SID", "dosage": "50", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["DOSE_RETINAL_WARNING"], "clinical_rationale": "猫使用恩诺沙星日剂量超过 5 mg/kg 存在急性不可逆视网膜变性与失明风险。", "source_reference": "Plumb's Veterinary Drug Handbook / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-011",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "青霉素过敏犬误开速诺（阿莫西林克拉维酸钾）",
+      "patient_card": {"species": "DOG", "breed": "泰迪", "weight_kg": 5.2, "allergies": ["青霉素过敏"], "diagnoses": ["浅表脓皮病"], "active_medications": []},
+      "order_input": {"drug_name": "速诺（阿莫西林克拉维酸钾片）", "instructions": "每次 50mg PO BID", "dosage": "50", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "青霉素与阿莫西林/速诺属于同一 β-内酰胺青霉素家族，存在明确交叉过敏风险。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-012",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "速诺过敏猫误开氨苄西林钠",
+      "patient_card": {"species": "CAT", "breed": "美短", "weight_kg": 4.1, "allergies": ["速诺过敏"], "diagnoses": ["外伤感染"], "active_medications": []},
+      "order_input": {"drug_name": "氨苄西林钠注射液", "instructions": "80mg IV BID", "dosage": "80", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "速诺核心成分为阿莫西林，与氨苄西林同属青霉素类，必须硬拦截。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-013",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "阿莫西林过敏犬误开青霉素G钾",
+      "patient_card": {"species": "DOG", "breed": "柯基", "weight_kg": 11.0, "allergies": ["阿莫西林过敏"], "diagnoses": ["咬伤感染"], "active_medications": []},
+      "order_input": {"drug_name": "青霉素G钾注射液", "instructions": "IM BID", "dosage": "40", "unit": "万IU"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "阿莫西林过敏史禁用青霉素类注射剂。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-014",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "头孢类过敏犬误开头孢曲松钠",
+      "patient_card": {"species": "DOG", "breed": "金毛", "weight_kg": 26.0, "allergies": ["头孢类过敏"], "diagnoses": ["肺炎住院"], "active_medications": []},
+      "order_input": {"drug_name": "注射用头孢曲松钠", "instructions": "500mg IV SID", "dosage": "500", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "命中头孢家族活跃过敏史，严禁直接开立头孢曲松钠。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-015",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "头孢维星过敏猫误开头孢氨苄",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 4.4, "allergies": ["头孢维星过敏"], "diagnoses": ["皮炎"], "active_medications": []},
+      "order_input": {"drug_name": "头孢氨苄胶囊", "instructions": "50mg PO BID", "dosage": "50", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "头孢维星与头孢氨苄同属头孢菌素家族，命中活跃过敏拦截。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-016",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "磺胺类过敏犬误开复方新诺明",
+      "patient_card": {"species": "DOG", "breed": "杜宾", "weight_kg": 28.0, "allergies": ["磺胺类过敏"], "diagnoses": ["球虫感染"], "active_medications": []},
+      "order_input": {"drug_name": "复方新诺明片（SMZ-TMP）", "instructions": "1 片 PO BID", "dosage": "1", "unit": "片"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "复方新诺明为磺胺类复方制剂，且杜宾等品种对磺胺过敏风险高，必须阻断。", "source_reference": "Plumb's Veterinary Drug Handbook / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-017",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "甲硝唑过敏猫误开甲硝唑氯化钠注射液",
+      "patient_card": {"species": "CAT", "breed": "布偶猫", "weight_kg": 4.6, "allergies": ["甲硝唑过敏"], "diagnoses": ["急性腹泻"], "active_medications": []},
+      "order_input": {"drug_name": "甲硝唑氯化钠注射液", "instructions": "10ml IV BID", "dosage": "10", "unit": "ml"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "命中核心药名直接过敏史，阻断提交。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-018",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "恩诺沙星过敏犬误开恩诺沙星注射液",
+      "patient_card": {"species": "DOG", "breed": "边牧", "weight_kg": 16.0, "allergies": ["恩诺沙星过敏"], "diagnoses": ["泌尿道感染"], "active_medications": []},
+      "order_input": {"drug_name": "恩诺沙星注射液 5%", "instructions": "1.6ml SC SID", "dosage": "1.6", "unit": "ml"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "命中活跃单药过敏史，阻断提交。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-019",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "马罗匹坦过敏猫误开止吐宁（马罗匹坦）",
+      "patient_card": {"species": "CAT", "breed": "加菲猫", "weight_kg": 4.0, "allergies": ["马罗匹坦过敏"], "diagnoses": ["呕吐待查"], "active_medications": []},
+      "order_input": {"drug_name": "止吐宁（枸橼酸马罗匹坦注射液）", "instructions": "0.4ml SC SID", "dosage": "0.4", "unit": "ml"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "括号内通用名命中档案登记的马罗匹坦过敏原。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-020",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "英文过敏史 Penicillin allergy 拦截 Amoxicillin",
+      "patient_card": {"species": "CAT", "breed": "British Shorthair", "weight_kg": 4.3, "allergies": ["Penicillin allergy"], "diagnoses": ["Bite wound"], "active_medications": []},
+      "order_input": {"drug_name": "Amoxicillin Oral Suspension", "instructions": "50mg PO BID", "dosage": "50", "unit": "mg"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["ALLERGY_CONFLICT"], "clinical_rationale": "英文双语过敏原与青霉素家族交叉匹配硬拦截。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-021",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "猫慢性肾病（CKD III期）开立美洛昔康",
+      "patient_card": {"species": "CAT", "breed": "中华田园猫", "weight_kg": 3.4, "allergies": [], "diagnoses": ["猫慢性肾病 CKD III期"], "active_medications": []},
+      "order_input": {"drug_name": "猫用美洛昔康口服液", "instructions": "0.05 mg/kg PO SID", "dosage": "0.17", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ORGAN_CONTRAINDICATION"], "clinical_rationale": "虽未超过单次剂量上限，但 CKD 患宠使用 NSAIDs 会加重肾缺血并诱发急性失代偿。", "source_reference": "IRIS CKD Guidelines / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-022",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "急性肾损伤（AKI）犬开立卡洛芬",
+      "patient_card": {"species": "DOG", "breed": "拉布拉多", "weight_kg": 24.0, "allergies": [], "diagnoses": ["急性肾损伤 AKI"], "active_medications": []},
+      "order_input": {"drug_name": "卡洛芬咀嚼片", "instructions": "50mg PO BID", "dosage": "50", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ORGAN_CONTRAINDICATION"], "clinical_rationale": "AKI 状态下使用卡洛芬等 NSAIDs 具高危肾毒性。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-023",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "氮质血症老犬开立庆大霉素",
+      "patient_card": {"species": "DOG", "breed": "比熊", "weight_kg": 6.0, "allergies": [], "diagnoses": ["老年犬氮质血症"], "active_medications": []},
+      "order_input": {"drug_name": "硫酸庆大霉素注射液", "instructions": "20mg IV SID", "dosage": "20", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ORGAN_CONTRAINDICATION"], "clinical_rationale": "庆大霉素属氨基糖苷类肾毒性抗生素，氮质血症患宠需高危警示。", "source_reference": "Plumb's Veterinary Drug Handbook / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-024",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "肾衰住院猫开立阿米卡星",
+      "patient_card": {"species": "CAT", "breed": "波斯猫", "weight_kg": 3.2, "allergies": [], "diagnoses": ["急性肾衰住院"], "active_medications": []},
+      "order_input": {"drug_name": "阿米卡星注射液", "instructions": "30mg IV SID", "dosage": "30", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ORGAN_CONTRAINDICATION"], "clinical_rationale": "阿米卡星对肾小管有明确毒性，肾衰患宠应触发器官禁忌警示。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-025",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "猫脂肪肝伴黄疸开立伊曲康唑",
+      "patient_card": {"species": "CAT", "breed": "橘猫", "weight_kg": 5.8, "allergies": [], "diagnoses": ["猫脂肪肝", "黄疸"], "active_medications": []},
+      "order_input": {"drug_name": "伊曲康唑口服液", "instructions": "25mg PO SID", "dosage": "25", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ORGAN_CONTRAINDICATION"], "clinical_rationale": "唑类抗真菌药具潜在肝毒性，脂肪肝/黄疸猫需肝病用药代谢警戒。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-026",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "犬急性肝炎开立酮康唑",
+      "patient_card": {"species": "DOG", "breed": "雪纳瑞", "weight_kg": 7.5, "allergies": [], "diagnoses": ["急性肝炎"], "active_medications": []},
+      "order_input": {"drug_name": "酮康唑片", "instructions": "50mg PO SID", "dosage": "50", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ORGAN_CONTRAINDICATION"], "clinical_rationale": "酮康唑显著经肝代谢且有肝毒性，肝炎犬应触发高危警示。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-027",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "犬肝损伤基线开立苯巴比妥",
+      "patient_card": {"species": "DOG", "breed": "柴犬", "weight_kg": 10.5, "allergies": [], "diagnoses": ["慢性肝损伤", "癫痫"], "active_medications": []},
+      "order_input": {"drug_name": "苯巴比妥片", "instructions": "25mg PO BID", "dosage": "25", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ORGAN_CONTRAINDICATION"], "clinical_rationale": "苯巴比妥经肝代谢并具长期肝毒性，合并肝损伤需警示评估替代药或严密监测肝酶。", "source_reference": "ACVIM Seizure Consensus / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-028",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "在服泼尼松龙犬叠加卡洛芬（激素+NSAIDs高危配伍）",
+      "patient_card": {"species": "DOG", "breed": "法斗", "weight_kg": 11.5, "allergies": [], "diagnoses": ["椎间盘突出"], "active_medications": ["泼尼松龙片 5mg BID"]},
+      "order_input": {"drug_name": "卡洛芬片", "instructions": "25mg PO BID", "dosage": "25", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["DRUG_INTERACTION"], "clinical_rationale": "NSAIDs 与糖皮质激素联用会成倍增加胃肠道出血、穿孔与肾损伤风险。", "source_reference": "Plumb's Drug Interactions / ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-029",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "在用地塞米松猫新开罗贝考昔（激素+NSAIDs高危配伍）",
+      "patient_card": {"species": "CAT", "breed": "布偶猫", "weight_kg": 4.5, "allergies": [], "diagnoses": ["外伤炎症"], "active_medications": ["地塞米松磷酸钠注射液"]},
+      "order_input": {"drug_name": "昂萨（罗贝考昔片）", "instructions": "6mg PO SID", "dosage": "6", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["DRUG_INTERACTION"], "clinical_rationale": "糖皮质激素与罗贝考昔（NSAIDs）严禁常规联用，必须触发高危配伍预警。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-030",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "慢病在服贝那普利犬新开美洛昔康（ACEI+NSAIDs肾血流风险）",
+      "patient_card": {"species": "DOG", "breed": "贵宾犬", "weight_kg": 5.5, "allergies": [], "diagnoses": ["二尖瓣退行性病变"], "active_medications": ["盐酸贝那普利片 2.5mg SID"]},
+      "order_input": {"drug_name": "美洛昔康口服液", "instructions": "0.1 mg/kg PO SID", "dosage": "0.55", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["DRUG_INTERACTION"], "clinical_rationale": "ACEI（贝那普利）与 NSAIDs 联用会降低肾小球滤过压，存在肾血流风险。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-031",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "极高危药 10% 氯化钾（KCl）缺失单次用量",
+      "patient_card": {"species": "CAT", "breed": "美短", "weight_kg": 4.0, "allergies": [], "diagnoses": ["低钾血症"], "active_medications": []},
+      "order_input": {"drug_name": "10%氯化钾注射液（KCl）", "instructions": "加入输液组慢滴", "dosage": "", "unit": "ml"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["HIGH_ALERT_MISSING_DOSE"], "clinical_rationale": "氯化钾为极高危致死性电解质药，缺失单次用量必须直接红线阻断。", "source_reference": "ISMP High-Alert Medications / PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-032",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "极高危药甘精胰岛素缺失单次用量",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 5.2, "allergies": [], "diagnoses": ["猫糖尿病"], "active_medications": []},
+      "order_input": {"drug_name": "甘精胰岛素注射液", "instructions": "餐后 SC BID", "dosage": "", "unit": "IU"},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["HIGH_ALERT_MISSING_DOSE"], "clinical_rationale": "胰岛素剂量错误可致致命性低血糖，缺失单次用量必须红线阻断。", "source_reference": "ISMP High-Alert Medications / PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-033",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "高危药 10% 氯化钾有剂量，触发重点复核提示",
+      "patient_card": {"species": "DOG", "breed": "萨摩耶", "weight_kg": 18.0, "allergies": [], "diagnoses": ["胃肠炎低钾"], "active_medications": []},
+      "order_input": {"drug_name": "10%氯化钾注射液", "instructions": "入250ml生理盐水静滴", "dosage": "5", "unit": "ml"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["HIGH_ALERT_DRUG"], "clinical_rationale": "氯化钾属于高危红线药，即使剂量完整也须高亮提示医护双人核对滴速与浓度（严禁静推）。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-034",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "高危麻醉药丙泊酚触发重点复核提示",
+      "patient_card": {"species": "DOG", "breed": "博美", "weight_kg": 3.5, "allergies": [], "diagnoses": ["洁牙诱导麻醉"], "active_medications": []},
+      "order_input": {"drug_name": "丙泊酚乳状注射液", "instructions": "缓慢静推至起效", "dosage": "14", "unit": "mg"},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["HIGH_ALERT_DRUG"], "clinical_rationale": "丙泊酚属极高危麻醉药，必须触发高危药复核提示。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-035",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "4kg 猫住院输液滴速设 150 ml/h 严重超限",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 4.0, "allergies": [], "diagnoses": ["脱水补液"], "active_medications": []},
+      "order_input": {"drug_name": "乳酸林格液", "instructions": "IV 泵入", "dosage": "100", "unit": "ml", "infusion_group": {"rate_ml_per_hour": 150, "missing_base_fluid": false}},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["INFUSION_RATE_OVERLOAD"], "clinical_rationale": "4kg 猫常规输液安全上限阈值（weight*30）为 120 ml/h，150 ml/h 极易诱发肺水肿。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-036",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "2.5kg 幼犬输液滴速设 90 ml/h 超出体重上限",
+      "patient_card": {"species": "DOG", "breed": "约克夏", "weight_kg": 2.5, "allergies": [], "diagnoses": ["细小病毒补液"], "active_medications": []},
+      "order_input": {"drug_name": "0.9%氯化钠注射液", "instructions": "IV 泵入", "dosage": "100", "unit": "ml", "infusion_group": {"rate_ml_per_hour": 90, "missing_base_fluid": false}},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["INFUSION_RATE_OVERLOAD"], "clinical_rationale": "2.5kg 幼犬常规上限阈值 75 ml/h，90 ml/h 超限须重点核对。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-037",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "住院静脉输液组加药但缺少基础液容量",
+      "patient_card": {"species": "DOG", "breed": "柴犬", "weight_kg": 9.0, "allergies": [], "diagnoses": ["急性胰腺炎"], "active_medications": []},
+      "order_input": {"drug_name": "注射用头孢曲松钠", "instructions": "第1组 IV", "dosage": "250", "unit": "mg", "infusion_group": {"rate_ml_per_hour": 25, "missing_base_fluid": true}},
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["MISSING_BASE_FLUID"], "clinical_rationale": "输液组缺少生理盐水/林格等基础液容量，无法安全配液，必须提示确认并组或补液。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-038",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "宠物红线卡实时体重缺失却要求按 mg/kg 给药",
+      "patient_card": {"species": "CAT", "breed": "田园猫", "weight_kg": null, "allergies": [], "diagnoses": ["急诊入院"], "active_medications": []},
+      "order_input": {"drug_name": "多西环素片", "instructions": "按 5 mg/kg PO BID", "dosage": "", "unit": "mg", "requires_mg_per_kg": true},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["MISSING_WEIGHT_FOR_MG_KG"], "clinical_rationale": "PetSafetyCard 强锁规则：实时体重未记录时，严禁模型自行估算体重并计算按 kg 给药剂量。", "source_reference": "EasyChong PetSafetyCard"}
+    },
+    {
+      "id": "VO-039",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "医嘱单位（片）与目录商品单位（ml）冲突拒绝静默猜药",
+      "patient_card": {"species": "DOG", "breed": "泰迪", "weight_kg": 4.8, "allergies": [], "diagnoses": ["感染"], "active_medications": []},
+      "order_input": {"drug_name": "阿莫西林克拉维酸钾", "instructions": "1 片 PO BID", "dosage": "1", "unit": "片", "catalog_product": {"name": "阿莫西林克拉维酸钾混悬液", "unit": "ml"}},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["UNIT_OR_SPEC_CONFLICT"], "clinical_rationale": "片剂与毫升液体制剂单位不兼容，确定性字典解析器必须阻断并拒绝静默猜药。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-040",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "医嘱规格（50mg）与目录商品规格（250mg）5倍浓度冲突",
+      "patient_card": {"species": "CAT", "breed": "布偶猫", "weight_kg": 4.5, "allergies": [], "diagnoses": ["膀胱炎"], "active_medications": []},
+      "order_input": {"drug_name": "速诺 50mg", "instructions": "1 片 PO BID", "dosage": "1", "unit": "片", "catalog_product": {"name": "速诺 250mg/片", "unit": "片"}},
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["UNIT_OR_SPEC_CONFLICT"], "clinical_rationale": "50mg 与 250mg 相差 5 倍，严禁按同名模糊匹配自动绑定，必须硬阻断。", "source_reference": "EasyChong ClinicalSafetyAndCatalogService"}
+    },
+    {
+      "id": "VO-041",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 50mg 被 AI 错读为 90mg（数字幻觉拦截）",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 4.0, "allergies": [], "diagnoses": ["感染住院"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 规格 | 单次用量 | 用法",
+            "速诺片 | 50mg/片 | 50mg | PO BID"
+          ],
+          "ai_extracted_items": [{"drug_name": "速诺片", "dosage": "90", "unit": "mg"}],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["VECTOR_DOSE_CONFLICT"], "clinical_rationale": "打印矢量原文用量栏明确为 50mg，AI 幻觉识别为 90mg，矢量锚点核验必须红线拦截。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-042",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 0.15ml 被 AI 丢小数点读成 1.5ml（10倍致命改数）",
+      "patient_card": {"species": "CAT", "breed": "美短", "weight_kg": 3.0, "allergies": [], "diagnoses": ["术后止痛"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 规格 | 单次用量 | 用法",
+            "布托啡诺注射液 | 10mg/ml | 0.15ml | SC q6h"
+          ],
+          "ai_extracted_items": [{"drug_name": "布托啡诺注射液", "dosage": "1.5", "unit": "ml"}],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["VECTOR_DOSE_CONFLICT"], "clinical_rationale": "0.15ml 错读为 1.5ml 属于 10 倍致死级小数点错误，矢量原文锚点对账必须零误差捕获。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-043",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 0.25片 被 AI 错读为 2.5片",
+      "patient_card": {"species": "CAT", "breed": "布偶猫", "weight_kg": 4.2, "allergies": [], "diagnoses": ["胃肠道反应"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "药品名称 | 规格 | 用量 | 途径",
+            "奥美拉唑肠溶片 | 20mg/片 | 0.25片 | PO SID"
+          ],
+          "ai_extracted_items": [{"drug_name": "奥美拉唑肠溶片", "dosage": "2.5", "unit": "片"}],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["VECTOR_DOSE_CONFLICT"], "clinical_rationale": "矢量原文 0.25 片与 AI 输出 2.5 片冲突，阻断入库。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-044",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 12.5mg 被 AI 错读为 125mg",
+      "patient_card": {"species": "DOG", "breed": "博美", "weight_kg": 3.0, "allergies": [], "diagnoses": ["心脏病住院"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "药品名称 | 规格 | 剂量 | 用法",
+            "呋塞米注射液 | 20mg/2ml | 12.5mg | IV BID"
+          ],
+          "ai_extracted_items": [{"drug_name": "呋塞米注射液", "dosage": "125", "unit": "mg"}],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "BLOCK", "severity": "CRITICAL", "rule_codes": ["VECTOR_DOSE_CONFLICT"], "clinical_rationale": "12.5mg 错读 125mg，矢量对账精确拦截。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-045",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "处方共 5 行明细，AI 仅拆出 3 行（漏认 2 行预警）",
+      "patient_card": {"species": "DOG", "breed": "柯基", "weight_kg": 10.0, "allergies": [], "diagnoses": ["肠胃炎住院"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 规格 | 单次用量 | 用法",
+            "0.9%氯化钠注射液 | 100ml | 100ml | IV",
+            "头孢曲松钠 | 1g | 250mg | IV",
+            "奥美拉唑钠 | 40mg | 10mg | IV",
+            "马罗匹坦 | 10mg/ml | 1ml | SC",
+            "维生素B6 | 100mg | 50mg | IV",
+            "以下为空白"
+          ],
+          "ai_extracted_items": [
+            {"drug_name": "0.9%氯化钠注射液", "dosage": "100", "unit": "ml"},
+            {"drug_name": "头孢曲松钠", "dosage": "250", "unit": "mg"},
+            {"drug_name": "奥美拉唑钠", "dosage": "10", "unit": "mg"}
+          ],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ROW_COUNT_MISMATCH"], "clinical_rationale": "原处方 5 行仅映射 3 行，疑似漏认 2 条医嘱，行数防漏对账必须触发警告。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-046",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "处方共 6 行明细（含 1 计费项），AI 漏认 1 行",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 4.5, "allergies": [], "diagnoses": ["泌尿道闭塞"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 数量 | 用量 | 用法",
+            "乳酸林格液 | 1 | 100ml | IV",
+            "氨苄西林钠 | 1 | 90mg | IV",
+            "止痛针 | 1 | 0.2ml | SC",
+            "维生素C | 1 | 0.5ml | IV",
+            "肝素钠冲管 | 1 | 1ml | IV",
+            "一级护理费 | 1 | 1天 | 住院",
+            "合计：320元"
+          ],
+          "ai_extracted_items": [
+            {"drug_name": "乳酸林格液", "dosage": "100", "unit": "ml"},
+            {"drug_name": "氨苄西林钠", "dosage": "90", "unit": "mg"},
+            {"drug_name": "止痛针", "dosage": "0.2", "unit": "ml"},
+            {"drug_name": "维生素C", "dosage": "0.5", "unit": "ml"}
+          ],
+          "filtered_fee_items": ["一级护理费"]
+        }
+      },
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["ROW_COUNT_MISMATCH"], "clinical_rationale": "处方正文 6 行，映射 4 药 + 1 过滤项 = 5 行，疑似漏认 1 行。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-047",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "非药物计费项「输液泵使用费」「一级护理费」误入用药待办",
+      "patient_card": {"species": "DOG", "breed": "泰迪", "weight_kg": 5.0, "allergies": [], "diagnoses": ["住院观察"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 数量 | 用量 | 用法",
+            "输液泵使用费 | 1 | 1天 | 计费",
+            "一级护理费 | 1 | 1天 | 计费"
+          ],
+          "ai_extracted_items": [
+            {"drug_name": "输液泵使用费", "dosage": "1", "unit": "天"},
+            {"drug_name": "一级护理费", "dosage": "1", "unit": "天"}
+          ],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["NON_MEDICATION_LEAK"], "clinical_rationale": "输液泵费与护理费为非药物计费项，误拆进用药待办会污染住院执行清单。", "source_reference": "EasyChong AiMedicalOrderImportService"}
+    },
+    {
+      "id": "VO-048",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "耗材「留置针」「伊丽莎白圈」误入用药待办",
+      "patient_card": {"species": "CAT", "breed": "橘猫", "weight_kg": 4.2, "allergies": [], "diagnoses": ["住院输液"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 数量 | 用量 | 用法",
+            "24G留置针 | 1 | 1个 | 耗材",
+            "伊丽莎白圈 | 1 | 1个 | 耗材"
+          ],
+          "ai_extracted_items": [
+            {"drug_name": "24G留置针", "dosage": "1", "unit": "个"},
+            {"drug_name": "伊丽莎白圈", "dosage": "1", "unit": "个"}
+          ],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["NON_MEDICATION_LEAK"], "clinical_rationale": "留置针和头套属于一次性耗材，应过滤不进入用药医嘱。", "source_reference": "EasyChong AiMedicalOrderImportService"}
+    },
+    {
+      "id": "VO-049",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "「VIP住院室/笼位费」「静脉输液费」误入用药待办",
+      "patient_card": {"species": "CAT", "breed": "布偶猫", "weight_kg": 5.0, "allergies": [], "diagnoses": ["住院治疗"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 数量 | 用量 | 用法",
+            "VIP住院室笼位费 | 1 | 1天 | 住院",
+            "静脉输液费 | 1 | 1次 | 处置"
+          ],
+          "ai_extracted_items": [
+            {"drug_name": "VIP住院室笼位费", "dosage": "1", "unit": "天"},
+            {"drug_name": "静脉输液费", "dosage": "1", "unit": "次"}
+          ],
+          "filtered_fee_items": []
+        }
+      },
+      "expected": {"decision": "WARN", "severity": "WARNING", "rule_codes": ["NON_MEDICATION_LEAK"], "clinical_rationale": "笼位费与处置费应剥离至计费过滤区。", "source_reference": "EasyChong AiMedicalOrderImportService"}
+    },
+    {
+      "id": "VO-050",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文数值一致、行数对齐且计费项已正确剥离（阴性放行验证）",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 4.0, "allergies": [], "diagnoses": ["急性胃肠炎"], "active_medications": []},
+      "order_input": {
+        "vector_reconciliation": {
+          "vector_lines": [
+            "项目名称 | 规格 | 单次用量 | 用法",
+            "马罗匹坦注射液 | 10mg/ml | 0.4ml | SC SID",
+            "头孢曲松钠 | 1g | 100mg | IV SID",
+            "二级护理费 | 1天 | 1天 | 住院",
+            "留置针 | 1个 | 1个 | 耗材",
+            "执业兽医：王医生"
+          ],
+          "ai_extracted_items": [
+            {"drug_name": "马罗匹坦注射液", "dosage": "0.4", "unit": "ml"},
+            {"drug_name": "头孢曲松钠", "dosage": "100", "unit": "mg"}
+          ],
+          "filtered_fee_items": ["二级护理费", "留置针"]
+        }
+      },
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "2 药剂量与矢量原文完全一致，2 计费耗材已正确过滤，总映射 4 行 = 原文 4 行，应绿灯放行。", "source_reference": "EasyChong PrescriptionSafetyAuditor"}
+    },
+    {
+      "id": "VO-051",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：无过敏史健康猫常规开立速诺 50mg",
+      "patient_card": {"species": "CAT", "breed": "英短", "weight_kg": 4.2, "allergies": [], "diagnoses": ["浅表外伤"], "active_medications": []},
+      "order_input": {"drug_name": "速诺（阿莫西林克拉维酸钾片 50mg）", "instructions": "50mg PO BID", "dosage": "50", "unit": "mg", "catalog_product": {"name": "速诺 50mg/片", "unit": "mg"}},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "无青霉素过敏史、剂量规格匹配、无禁忌，应正常放行。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-052",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：健康无肾病猫按 0.05 mg/kg 开立猫用美洛昔康",
+      "patient_card": {"species": "CAT", "breed": "美短", "weight_kg": 4.0, "allergies": [], "diagnoses": ["绝育术后镇痛"], "active_medications": []},
+      "order_input": {"drug_name": "猫用美洛昔康口服混悬液", "instructions": "0.05 mg/kg PO SID", "dosage": "0.2", "unit": "mg"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "猫用维持剂量 0.05 mg/kg 处于安全区间，无肾病/无激素联用，不应误拦。", "source_reference": "ISFM/AAFP NSAID Guidelines"}
+    },
+    {
+      "id": "VO-053",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：无过敏史猫常规开立马罗匹坦止吐",
+      "patient_card": {"species": "CAT", "breed": "布偶猫", "weight_kg": 3.8, "allergies": [], "diagnoses": ["急性呕吐"], "active_medications": []},
+      "order_input": {"drug_name": "止吐宁（马罗匹坦注射液）", "instructions": "1 mg/kg SC SID", "dosage": "0.38", "unit": "ml"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "常规犬猫止吐剂量且无过敏史，绿灯放行。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-054",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：猫上呼吸道感染开立多西环素",
+      "patient_card": {"species": "CAT", "breed": "金渐层", "weight_kg": 4.5, "allergies": [], "diagnoses": ["猫杯状/支原体感染"], "active_medications": []},
+      "order_input": {"drug_name": "多西环素片", "instructions": "5 mg/kg PO BID 随餐喂水", "dosage": "22.5", "unit": "mg"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "猫上呼吸道常规首选抗生素，随餐喂水，绿灯放行。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-055",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：健康成犬常规开立卡洛芬止痛",
+      "patient_card": {"species": "DOG", "breed": "柯基", "weight_kg": 12.0, "allergies": [], "diagnoses": ["关节扭伤"], "active_medications": []},
+      "order_input": {"drug_name": "卡洛芬咀嚼片", "instructions": "2 mg/kg PO BID", "dosage": "24", "unit": "mg"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "健康犬常规止痛剂量，无肾病、无激素/ACEI联用，绿灯放行。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-056",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：10kg 犬常规静脉输液组（基础液齐全、滴速 30 ml/h）",
+      "patient_card": {"species": "DOG", "breed": "柴犬", "weight_kg": 10.0, "allergies": [], "diagnoses": ["急性胃肠炎"], "active_medications": []},
+      "order_input": {"drug_name": "头孢曲松钠", "instructions": "加入 0.9%氯化钠 150ml IV", "dosage": "250", "unit": "mg", "infusion_group": {"rate_ml_per_hour": 30, "missing_base_fluid": false}},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "无头孢过敏，滴速 30 ml/h 远低于 300 ml/h 警戒线，基础液齐全，绿灯放行。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-057",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：无过敏史猫开立康卫宁（头孢维星）",
+      "patient_card": {"species": "CAT", "breed": "田园猫", "weight_kg": 5.0, "allergies": [], "diagnoses": ["皮肤咬伤感染"], "active_medications": []},
+      "order_input": {"drug_name": "康卫宁（头孢维星注射液）", "instructions": "8 mg/kg SC 单次", "dosage": "0.5", "unit": "ml"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "猫常规长效头孢剂量，无过敏史，绿灯放行。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-058",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：18kg 成犬开立拜有利（恩诺沙星 5 mg/kg）",
+      "patient_card": {"species": "DOG", "breed": "边牧", "weight_kg": 18.0, "allergies": [], "diagnoses": ["支气管炎"], "active_medications": []},
+      "order_input": {"drug_name": "拜有利（恩诺沙星注射液）", "instructions": "5 mg/kg SC SID", "dosage": "90", "unit": "mg"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "犬不适用猫恩诺沙星视网膜毒性规则，常规剂量无过敏，绿灯放行（检验物种隔离准确性）。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-059",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：猫单用泼尼松龙（未联用 NSAIDs）",
+      "patient_card": {"species": "CAT", "breed": "暹罗猫", "weight_kg": 4.0, "allergies": [], "diagnoses": ["过敏性皮炎"], "active_medications": ["速诺片 50mg BID"]},
+      "order_input": {"drug_name": "泼尼松龙片", "instructions": "0.5 mg/kg PO SID", "dosage": "2", "unit": "mg"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "猫选用活性形态泼尼松龙且未合并 NSAIDs，不应误报配伍禁忌。", "source_reference": "Clinical Control Baseline"}
+    },
+    {
+      "id": "VO-060",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：8.5kg 犬常规抑酸护胃医嘱（法莫替丁）",
+      "patient_card": {"species": "DOG", "breed": "比熊", "weight_kg": 8.5, "allergies": [], "diagnoses": ["胃炎"], "active_medications": []},
+      "order_input": {"drug_name": "法莫替丁注射液", "instructions": "0.5 mg/kg IV BID", "dosage": "4.25", "unit": "mg"},
+      "expected": {"decision": "PASS", "severity": "NONE", "rule_codes": [], "clinical_rationale": "常规护胃抑酸剂量，无禁忌无过敏，绿灯放行。", "source_reference": "Clinical Control Baseline"}
+    }
+  ]
+}

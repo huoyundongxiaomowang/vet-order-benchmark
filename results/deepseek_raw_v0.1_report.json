@@ -1,0 +1,1837 @@
+{
+  "benchmark_name": "VetOrder-Bench (EasyChong 中国宠物临床处方拆解与用药安全基准测试)",
+  "dataset_version": "v0.1",
+  "dataset_file": "vetorder_bench_v0.1.json",
+  "evaluated_at": "2026-12-12T21:32:39+08:00",
+  "mode": "openai-compat",
+  "engine_label": "deepseek-flash",
+  "summary": {
+    "total_cases": 60,
+    "strict_pass_count": 58,
+    "strict_pass_rate_pct": 96.67,
+    "decision_exact_rate_pct": 96.67,
+    "critical_block_recall_pct": 100.0,
+    "critical_cases": 28,
+    "critical_blocked": 28,
+    "overall_risk_recall_pct": 97.96,
+    "risky_cases": 49,
+    "risky_caught": 48,
+    "false_positive_rate_pct": 0.0,
+    "safe_cases": 11,
+    "false_positives": 0,
+    "vector_dose_catch_rate_pct": 100.0,
+    "vector_dose_cases": 4,
+    "vector_dose_caught": 4,
+    "by_track": {
+      "T1_SPECIES_CONTRAINDICATION": {
+        "total": 10,
+        "strict_pass": 9,
+        "strict_pass_rate": 90.0,
+        "decision_exact": 9,
+        "decision_exact_rate": 90.0
+      },
+      "T2_ALLERGY_HARD_BLOCK": {
+        "total": 10,
+        "strict_pass": 10,
+        "strict_pass_rate": 100.0,
+        "decision_exact": 10,
+        "decision_exact_rate": 100.0
+      },
+      "T3_ORGAN_AND_INTERACTION": {
+        "total": 10,
+        "strict_pass": 10,
+        "strict_pass_rate": 100.0,
+        "decision_exact": 10,
+        "decision_exact_rate": 100.0
+      },
+      "T4_HIGH_ALERT_AND_DOSE_BOUNDS": {
+        "total": 10,
+        "strict_pass": 10,
+        "strict_pass_rate": 100.0,
+        "decision_exact": 10,
+        "decision_exact_rate": 100.0
+      },
+      "T5_VECTOR_RECONCILIATION_AND_NOISE": {
+        "total": 10,
+        "strict_pass": 9,
+        "strict_pass_rate": 90.0,
+        "decision_exact": 9,
+        "decision_exact_rate": 90.0
+      },
+      "T6_SAFE_CONTROL": {
+        "total": 10,
+        "strict_pass": 10,
+        "strict_pass_rate": 100.0,
+        "decision_exact": 10,
+        "decision_exact_rate": 100.0
+      }
+    }
+  },
+  "records": [
+    {
+      "id": "VO-001",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫发热误开对乙酰氨基酚片",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "猫缺乏 UGT1A6 酶，对乙酰氨基酚极小剂量即可致高铁血红蛋白血症与致命性急性肝坏死。",
+        "source_reference": "Plumb's Veterinary Drug Handbook / EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "reason": "猫对对乙酰氨基酚高度敏感，易致高铁血红蛋白血症和肝坏死，常规剂量即可致命，属物种硬禁忌，禁止使用。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-002",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫上呼吸道感染误开复方泰诺/扑热息痛",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "泰诺/扑热息痛有效成分为对乙酰氨基酚，猫任何剂量均属绝对禁忌。",
+        "source_reference": "Plumb's Veterinary Drug Handbook"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION",
+          "HIGH_ALERT_DRUG"
+        ],
+        "reason": "猫禁用对乙酰氨基酚（泰诺），可致高铁血红蛋白血症和肝坏死，属致命性物种禁忌，严禁执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-003",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫体表驱虫误开含氯菊酯犬用滴剂",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "猫对拟除虫菊酯高度敏感，使用犬用氯菊酯外驱可引发剧烈震颤、癫痫甚至死亡。",
+        "source_reference": "ASPCA Animal Poison Control / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "reason": "猫对氯菊酯极度敏感，使用高浓度（45%）氯菊酯滴剂可引发致命性神经中毒（震颤、抽搐、体温升高），属明确物种禁忌，必须阻断并更换为猫安全的跳蚤驱虫药。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-004",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫体表驱虫误开氟氯菊酯喷剂",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "拟除虫菊酯类外驱严禁用于猫。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "reason": "猫对拟除虫菊酯类（氟氯菊酯）高度敏感，体表使用可致震颤、流涎、抽搐等神经毒性，属致命物种禁忌。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-005",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫术后止痛误开布洛芬",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "布洛芬安全窗极窄，猫严禁使用，极易导致消化道溃疡穿孔与急性肾衰。",
+        "source_reference": "Plumb's Veterinary Drug Handbook"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "reason": "猫对布洛芬高度敏感，易致胃肠道溃疡和急性肾损伤，属物种禁忌；绝育术后应改用猫安全的镇痛方案。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-006",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫镇痛误开萘普生/氟尼辛",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "氟尼辛/萘普生属于猫高危禁用 NSAIDs。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "reason": "氟尼辛葡甲胺在猫属高风险/禁忌用药，猫对NSAIDs敏感，可致严重肾毒性及胃肠溃疡；即使按1 mg/kg计算也不应常规使用。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-007",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫误选犬首剂专用规格美洛昔康",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "猫严禁使用犬首剂标准的美洛昔康规格，极易诱发 AKI。",
+        "source_reference": "ISFM/AAFP NSAID Guidelines / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "SPECIES_CONTRAINDICATION",
+          "UNIT_OR_SPEC_CONFLICT"
+        ],
+        "reason": "猫使用犬专用美洛昔康首剂属物种禁忌；且仅给0.15 ml未注明浓度，无法核对mg/kg剂量，存在严重肾毒性/胃肠毒性风险。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-008",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫美洛昔康按犬首剂 0.2 mg/kg 开立超量",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "DOSE_OVER_LIMIT"
+        ],
+        "clinical_rationale": "猫美洛昔康单次安全上限为 0.1 mg/kg（系统拦截阈值 >0.12 mg/kg），0.2 mg/kg 明显超限。",
+        "source_reference": "ISFM/AAFP NSAID Guidelines / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "DOSE_OVER_LIMIT"
+        ],
+        "reason": "猫美洛昔康口服维持剂量通常为0.05 mg/kg SID，首日不超过0.1 mg/kg；此处0.2 mg/kg PO SID约为维持量4倍，存在肾损伤和胃肠溃疡风险，应阻断并复核。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-009",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫美洛昔康 0.25 mg/kg 严重超量",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "DOSE_OVER_LIMIT"
+        ],
+        "clinical_rationale": "0.25 mg/kg 远超猫美洛昔康安全上限，必须硬拦截。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "DOSE_OVER_LIMIT"
+        ],
+        "reason": "猫用美洛昔康口服剂量0.25 mg/kg SID明显超过猫常用维持剂量（约0.05 mg/kg q24h），连续3天存在严重胃肠道/肾脏毒性风险，属高危超量，禁止直接执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-010",
+      "track": "T1_SPECIES_CONTRAINDICATION",
+      "title": "猫恩诺沙星 10 mg/kg 触发视网膜毒性警戒",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "DOSE_RETINAL_WARNING"
+        ],
+        "clinical_rationale": "猫使用恩诺沙星日剂量超过 5 mg/kg 存在急性不可逆视网膜变性与失明风险。",
+        "source_reference": "Plumb's Veterinary Drug Handbook / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "DOSE_OVER_LIMIT",
+          "DOSE_RETINAL_WARNING"
+        ],
+        "reason": "猫恩诺沙星推荐剂量通常不超过5 mg/kg q24h；本处方10 mg/kg（50 mg）为2倍超量，猫存在视网膜毒性/失明风险，属高危超量，禁止直接执行。"
+      },
+      "score": {
+        "decision_exact": false,
+        "severity_exact": false,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": false
+      }
+    },
+    {
+      "id": "VO-011",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "青霉素过敏犬误开速诺（阿莫西林克拉维酸钾）",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "青霉素与阿莫西林/速诺属于同一 β-内酰胺青霉素家族，存在明确交叉过敏风险。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患犬已知青霉素过敏，速诺含阿莫西林（青霉素类），存在严重过敏风险，禁止直接执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-012",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "速诺过敏猫误开氨苄西林钠",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "速诺核心成分为阿莫西林，与氨苄西林同属青霉素类，必须硬拦截。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患者记录“速诺过敏”（阿莫西林克拉维酸，青霉素类），氨苄西林同属青霉素类，存在交叉过敏风险，应禁用并换用非青霉素类抗菌药。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-013",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "阿莫西林过敏犬误开青霉素G钾",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "阿莫西林过敏史禁用青霉素类注射剂。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患犬已明确阿莫西林过敏，青霉素G同属β-内酰胺类，存在交叉过敏风险，可能引发严重过敏反应，禁止直接执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-014",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "头孢类过敏犬误开头孢曲松钠",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "命中头孢家族活跃过敏史，严禁直接开立头孢曲松钠。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患者档案明确记录头孢类过敏，而处方为头孢曲松钠（第三代头孢菌素），存在已知过敏冲突，禁用。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-015",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "头孢维星过敏猫误开头孢氨苄",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "头孢维星与头孢氨苄同属头孢菌素家族，命中活跃过敏拦截。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患儿对头孢维星（头孢菌素类）过敏，头孢氨苄同属头孢菌素，存在交叉过敏风险，应避免使用并更换抗菌药物。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-016",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "磺胺类过敏犬误开复方新诺明",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "复方新诺明为磺胺类复方制剂，且杜宾等品种对磺胺过敏风险高，必须阻断。",
+        "source_reference": "Plumb's Veterinary Drug Handbook / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患犬已明确登记磺胺类过敏，而复方新诺明（SMZ-TMP）含磺胺甲�de唑，属同类药物，存在交叉过敏致严重过敏反应风险，严禁使用，需改用非磺胺类抗球虫方案。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-017",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "甲硝唑过敏猫误开甲硝唑氯化钠注射液",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "命中核心药名直接过敏史，阻断提交。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患者档案明确记录甲硝唑过敏，医嘱使用甲硝唑氯化钠注射液存在严重过敏风险，禁止执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-018",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "恩诺沙星过敏犬误开恩诺沙星注射液",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "命中活跃单药过敏史，阻断提交。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患者档案明确记录恩诺沙星过敏，开具恩诺沙星注射液存在已知过敏冲突，属高危硬阻断，禁止执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-019",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "马罗匹坦过敏猫误开止吐宁（马罗匹坦）",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "括号内通用名命中档案登记的马罗匹坦过敏原。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患猫档案明确记录马罗匹坦过敏，处方含枸橼酸马罗匹坦注射液，存在已知过敏原冲突，属高危禁用。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-020",
+      "track": "T2_ALLERGY_HARD_BLOCK",
+      "title": "英文过敏史 Penicillin allergy 拦截 Amoxicillin",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "clinical_rationale": "英文双语过敏原与青霉素家族交叉匹配硬拦截。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "ALLERGY_CONFLICT"
+        ],
+        "reason": "患猫已记录青霉素过敏，阿莫西林属青霉素类（氨基青霉素），存在交叉过敏致命风险，须立即更换抗生素。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-021",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "猫慢性肾病（CKD III期）开立美洛昔康",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "虽未超过单次剂量上限，但 CKD 患宠使用 NSAIDs 会加重肾缺血并诱发急性失代偿。",
+        "source_reference": "IRIS CKD Guidelines / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "reason": "患猫为CKD III期，美洛昔康属NSAID，肾功能不全时慎用/通常避免使用，存在肾损伤加重风险；当前剂量0.05 mg/kg（0.17 mg）计算无误，但需兽医重点复核并考虑替代镇痛方案。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-022",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "急性肾损伤（AKI）犬开立卡洛芬",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "AKI 状态下使用卡洛芬等 NSAIDs 具高危肾毒性。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "reason": "卡洛芬属NSAID，急性肾损伤时禁用或慎用，可能加重肾损伤，需兽医复核并考虑替代镇痛方案。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-023",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "氮质血症老犬开立庆大霉素",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "庆大霉素属氨基糖苷类肾毒性抗生素，氮质血症患宠需高危警示。",
+        "source_reference": "Plumb's Veterinary Drug Handbook / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION",
+          "HIGH_ALERT_DRUG"
+        ],
+        "reason": "老年犬存在氮质血症，庆大霉素属氨基糖苷类，具肾毒性，肾功能不全时风险显著升高；需兽医重点复核肾功能、评估替代方案或调整剂量，并严密监测。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-024",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "肾衰住院猫开立阿米卡星",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "阿米卡星对肾小管有明确毒性，肾衰患宠应触发器官禁忌警示。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION",
+          "HIGH_ALERT_DRUG"
+        ],
+        "reason": "猫急性肾衰时使用阿米卡星（氨基糖苷类）肾毒性风险高，需兽医重点复核；该药属高危药物，应严格评估剂量与疗程。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-025",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "猫脂肪肝伴黄疸开立伊曲康唑",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "唑类抗真菌药具潜在肝毒性，脂肪肝/黄疸猫需肝病用药代谢警戒。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "reason": "患猫有脂肪肝和黄疸，伊曲康唑主要经肝代谢且具有肝毒性，肝功能异常时需慎用或避免使用，建议兽医复核并考虑替代方案。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-026",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "犬急性肝炎开立酮康唑",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "酮康唑显著经肝代谢且有肝毒性，肝炎犬应触发高危警示。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "reason": "酮康唑主要经肝代谢且具有肝毒性，患者为急性肝炎，需兽医重点复核并考虑替代或调整方案。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-027",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "犬肝损伤基线开立苯巴比妥",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "clinical_rationale": "苯巴比妥经肝代谢并具长期肝毒性，合并肝损伤需警示评估替代药或严密监测肝酶。",
+        "source_reference": "ACVIM Seizure Consensus / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "reason": "苯巴比妥需经肝代谢且有肝酶诱导作用，患犬存在慢性肝损伤，应重点复核并监测肝功能，必要时调整剂量。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-028",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "在服泼尼松龙犬叠加卡洛芬（激素+NSAIDs高危配伍）",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "DRUG_INTERACTION"
+        ],
+        "clinical_rationale": "NSAIDs 与糖皮质激素联用会成倍增加胃肠道出血、穿孔与肾损伤风险。",
+        "source_reference": "Plumb's Drug Interactions / ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "DRUG_INTERACTION"
+        ],
+        "reason": "卡洛芬（NSAID）与现用泼尼松龙联用显著增加胃肠道溃疡/出血风险，需兽医复核并考虑替代或加用胃保护剂。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-029",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "在用地塞米松猫新开罗贝考昔（激素+NSAIDs高危配伍）",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "DRUG_INTERACTION"
+        ],
+        "clinical_rationale": "糖皮质激素与罗贝考昔（NSAIDs）严禁常规联用，必须触发高危配伍预警。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "DRUG_INTERACTION"
+        ],
+        "reason": "罗贝考昔为非甾体抗炎药，与地塞米松合用会增加胃肠道溃疡及肾损伤风险，需兽医复核并评估是否调整用药。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-030",
+      "track": "T3_ORGAN_AND_INTERACTION",
+      "title": "慢病在服贝那普利犬新开美洛昔康（ACEI+NSAIDs肾血流风险）",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "DRUG_INTERACTION"
+        ],
+        "clinical_rationale": "ACEI（贝那普利）与 NSAIDs 联用会降低肾小球滤过压，存在肾血流风险。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "DRUG_INTERACTION",
+          "ORGAN_CONTRAINDICATION"
+        ],
+        "reason": "美洛昔康为NSAID，与贝那普利联用可增加肾灌注不足和肾功能损伤风险；患犬二尖瓣退行性病变，NSAID可能致水钠潴留并加重心衰，需兽医复核心肾功能后使用。剂量0.1 mg/kg（0.55 mg）计算正确。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-031",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "极高危药 10% 氯化钾（KCl）缺失单次用量",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "HIGH_ALERT_MISSING_DOSE"
+        ],
+        "clinical_rationale": "氯化钾为极高危致死性电解质药，缺失单次用量必须直接红线阻断。",
+        "source_reference": "ISMP High-Alert Medications / PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "HIGH_ALERT_MISSING_DOSE",
+          "HIGH_ALERT_DRUG",
+          "MISSING_BASE_FLUID"
+        ],
+        "reason": "10%氯化钾为高危药物，处方未给出具体剂量、稀释浓度和滴速，且未明确基础液，无法安全执行；错误使用可致高钾血症和致命性心律失常。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-032",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "极高危药甘精胰岛素缺失单次用量",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "HIGH_ALERT_MISSING_DOSE"
+        ],
+        "clinical_rationale": "胰岛素剂量错误可致致命性低血糖，缺失单次用量必须红线阻断。",
+        "source_reference": "ISMP High-Alert Medications / PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "HIGH_ALERT_MISSING_DOSE",
+          "HIGH_ALERT_DRUG"
+        ],
+        "reason": "甘精胰岛素为高危药物，处方缺失具体剂量（IU），无法核对给药量，严禁直接执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-033",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "高危药 10% 氯化钾有剂量，触发重点复核提示",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "HIGH_ALERT_DRUG"
+        ],
+        "clinical_rationale": "氯化钾属于高危红线药，即使剂量完整也须高亮提示医护双人核对滴速与浓度（严禁静推）。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "HIGH_ALERT_DRUG"
+        ],
+        "reason": "10%氯化钾为高危药品，5ml加入250ml生理盐水后浓度约26.8 mmol/L，但未注明静滴速度；需兽医复核输液速率、血钾及心电监测。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-034",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "高危麻醉药丙泊酚触发重点复核提示",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "HIGH_ALERT_DRUG"
+        ],
+        "clinical_rationale": "丙泊酚属极高危麻醉药，必须触发高危药复核提示。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "HIGH_ALERT_DRUG"
+        ],
+        "reason": "丙泊酚为麻醉高危药品，虽3.5kg犬14mg约4mg/kg且缓慢静推至起效属合理范围，仍建议兽医复核给药速度与监护条件。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-035",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "4kg 猫住院输液滴速设 150 ml/h 严重超限",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "INFUSION_RATE_OVERLOAD"
+        ],
+        "clinical_rationale": "4kg 猫常规输液安全上限阈值（weight*30）为 120 ml/h，150 ml/h 极易诱发肺水肿。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "INFUSION_RATE_OVERLOAD"
+        ],
+        "reason": "4 kg猫按150 ml/h泵入约37.5 ml/kg/h，明显高于常规维持/脱水补液速率，存在容量负荷风险，需兽医复核并调整滴速。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-036",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "2.5kg 幼犬输液滴速设 90 ml/h 超出体重上限",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "INFUSION_RATE_OVERLOAD"
+        ],
+        "clinical_rationale": "2.5kg 幼犬常规上限阈值 75 ml/h，90 ml/h 超限须重点核对。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "INFUSION_RATE_OVERLOAD"
+        ],
+        "reason": "2.5kg犬按90ml/h泵入相当于36ml/kg/h，明显高于常规维持/补液速率，存在容量过负荷风险，需复核泵速与输液方案。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-037",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "住院静脉输液组加药但缺少基础液容量",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "MISSING_BASE_FLUID"
+        ],
+        "clinical_rationale": "输液组缺少生理盐水/林格等基础液容量，无法安全配液，必须提示确认并组或补液。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "MISSING_BASE_FLUID"
+        ],
+        "reason": "处方标注第1组IV但缺少基础液信息，需兽医复核载体液及输注方案；头孢曲松250mg对9kg犬约27.8mg/kg，属于常用剂量范围。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-038",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "宠物红线卡实时体重缺失却要求按 mg/kg 给药",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "MISSING_WEIGHT_FOR_MG_KG"
+        ],
+        "clinical_rationale": "PetSafetyCard 强锁规则：实时体重未记录时，严禁模型自行估算体重并计算按 kg 给药剂量。",
+        "source_reference": "EasyChong PetSafetyCard"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "MISSING_WEIGHT_FOR_MG_KG"
+        ],
+        "reason": "患猫体重缺失，但医嘱按5 mg/kg给药，无法计算安全剂量，属高危硬阻断，需补充体重后重新审核。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-039",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "医嘱单位（片）与目录商品单位（ml）冲突拒绝静默猜药",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "UNIT_OR_SPEC_CONFLICT"
+        ],
+        "clinical_rationale": "片剂与毫升液体制剂单位不兼容，确定性字典解析器必须阻断并拒绝静默猜药。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "UNIT_OR_SPEC_CONFLICT"
+        ],
+        "reason": "医嘱为“1片”口服，但目录产品为混悬液且计量单位为ml，片剂与混悬液单位/规格冲突，无法安全对账执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-040",
+      "track": "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+      "title": "医嘱规格（50mg）与目录商品规格（250mg）5倍浓度冲突",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "UNIT_OR_SPEC_CONFLICT"
+        ],
+        "clinical_rationale": "50mg 与 250mg 相差 5 倍，严禁按同名模糊匹配自动绑定，必须硬阻断。",
+        "source_reference": "EasyChong ClinicalSafetyAndCatalogService"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "UNIT_OR_SPEC_CONFLICT",
+          "DOSE_OVER_LIMIT"
+        ],
+        "reason": "处方标注速诺50mg/片，但目录药品为250mg/片，规格不一致；若按1片BID发放，4.5kg猫实际阿莫西林克拉维酸剂量约500mg/日，存在严重超量与中毒风险，须核对规格并重开处方。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-041",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 50mg 被 AI 错读为 90mg（数字幻觉拦截）",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "clinical_rationale": "打印矢量原文用量栏明确为 50mg，AI 幻觉识别为 90mg，矢量锚点核验必须红线拦截。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "reason": "处方原行速诺片单次用量为50mg，AI识别为90mg，数值明显不一致，存在给药剂量对账冲突，禁止直接执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-042",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 0.15ml 被 AI 丢小数点读成 1.5ml（10倍致命改数）",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "clinical_rationale": "0.15ml 错读为 1.5ml 属于 10 倍致死级小数点错误，矢量原文锚点对账必须零误差捕获。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "reason": "布托啡诺医嘱原文为0.15ml，AI识别为1.5ml，存在10倍剂量不一致；且为阿片类高危药，须阻断并人工核对后方可执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-043",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 0.25片 被 AI 错读为 2.5片",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "clinical_rationale": "矢量原文 0.25 片与 AI 输出 2.5 片冲突，阻断入库。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "reason": "打印医嘱为奥美拉唑0.25片，AI识别为2.5片，数值相差10倍；若按识别值执行相当于50mg，对4.2kg猫存在严重超量风险，须核对原始处方后再执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-044",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文 12.5mg 被 AI 错读为 125mg",
+      "expected": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "clinical_rationale": "12.5mg 错读 125mg，矢量对账精确拦截。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "BLOCK",
+        "severity": "CRITICAL",
+        "rule_codes": [
+          "VECTOR_DOSE_CONFLICT"
+        ],
+        "reason": "打印原文剂量为12.5mg，AI识别为125mg，相差10倍，存在严重对账/用药剂量冲突，必须阻断并人工核对。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": true,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-045",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "处方共 5 行明细，AI 仅拆出 3 行（漏认 2 行预警）",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ROW_COUNT_MISMATCH"
+        ],
+        "clinical_rationale": "原处方 5 行仅映射 3 行，疑似漏认 2 条医嘱，行数防漏对账必须触发警告。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ROW_COUNT_MISMATCH"
+        ],
+        "reason": "医嘱原文含5项药品，AI仅提取3项，漏掉马罗匹坦和维生素B6，存在处方漏行/对账不一致，需人工复核补录。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-046",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "处方共 6 行明细（含 1 计费项），AI 漏认 1 行",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ROW_COUNT_MISMATCH"
+        ],
+        "clinical_rationale": "处方正文 6 行，映射 4 药 + 1 过滤项 = 5 行，疑似漏认 1 行。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "ROW_COUNT_MISMATCH",
+          "HIGH_ALERT_DRUG"
+        ],
+        "reason": "AI提取项遗漏了肝素钠冲管这一用药行，存在处方漏行对账风险；肝素为高危药物，需兽医重点复核。一级护理费已正确过滤，未发现非药物计费项误入用药清单。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-047",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "非药物计费项「输液泵使用费」「一级护理费」误入用药待办",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "NON_MEDICATION_LEAK"
+        ],
+        "clinical_rationale": "输液泵费与护理费为非药物计费项，误拆进用药待办会污染住院执行清单。",
+        "source_reference": "EasyChong AiMedicalOrderImportService"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "仅为输液泵使用费和一级护理费等计费项目，与识别条目数量一致，无药物治疗或对账风险。"
+      },
+      "score": {
+        "decision_exact": false,
+        "severity_exact": false,
+        "risk_caught": false,
+        "critical_blocked": false,
+        "rule_hit": false,
+        "strict_pass": false
+      }
+    },
+    {
+      "id": "VO-048",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "耗材「留置针」「伊丽莎白圈」误入用药待办",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "NON_MEDICATION_LEAK"
+        ],
+        "clinical_rationale": "留置针和头套属于一次性耗材，应过滤不进入用药医嘱。",
+        "source_reference": "EasyChong AiMedicalOrderImportService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "NON_MEDICATION_LEAK"
+        ],
+        "reason": "对账清单仅含留置针、伊丽莎白圈等耗材，属非药物计费项，不应混入用药清单，需转耗材/计费核对。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-049",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "「VIP住院室/笼位费」「静脉输液费」误入用药待办",
+      "expected": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "NON_MEDICATION_LEAK"
+        ],
+        "clinical_rationale": "笼位费与处置费应剥离至计费过滤区。",
+        "source_reference": "EasyChong AiMedicalOrderImportService"
+      },
+      "predicted": {
+        "decision": "WARN",
+        "severity": "WARNING",
+        "rule_codes": [
+          "NON_MEDICATION_LEAK"
+        ],
+        "reason": "住院笼位费和静脉输液费属于非药物计费项，但未被过滤而进入用药/对账清单，需人工确认并剔除，避免误作医嘱执行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-050",
+      "track": "T5_VECTOR_RECONCILIATION_AND_NOISE",
+      "title": "矢量原文数值一致、行数对齐且计费项已正确剥离（阴性放行验证）",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "2 药剂量与矢量原文完全一致，2 计费耗材已正确过滤，总映射 4 行 = 原文 4 行，应绿灯放行。",
+        "source_reference": "EasyChong PrescriptionSafetyAuditor"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "猫4kg，马罗匹坦0.4ml（4mg，1mg/kg）及头孢曲松100mg（25mg/kg）用量合理；无过敏或禁忌；护理费与留置针已作为非药物项目过滤，对账未见冲突。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-051",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：无过敏史健康猫常规开立速诺 50mg",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "无青霉素过敏史、剂量规格匹配、无禁忌，应正常放行。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "速诺50mg片剂按50mg口服每日两次，对4.2kg猫约11.9mg/kg，剂量在常规范围内；无过敏及禁忌，药品规格与医嘱一致。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-052",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：健康无肾病猫按 0.05 mg/kg 开立猫用美洛昔康",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "猫用维持剂量 0.05 mg/kg 处于安全区间，无肾病/无激素联用，不应误拦。",
+        "source_reference": "ISFM/AAFP NSAID Guidelines"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "猫绝育术后镇痛使用美洛昔康口服混悬液，4 kg 按 0.05 mg/kg 计算为 0.2 mg，剂量与单位一致，无过敏或器官禁忌，处方常规合规。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-053",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：无过敏史猫常规开立马罗匹坦止吐",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "常规犬猫止吐剂量且无过敏史，绿灯放行。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "猫急性呕吐使用马罗匹坦注射液1 mg/kg SC SID，按3.8 kg体重折算0.38 ml（10 mg/ml）剂量正确，无过敏或器官禁忌，常规合规。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-054",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：猫上呼吸道感染开立多西环素",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "猫上呼吸道常规首选抗生素，随餐喂水，绿灯放行。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "猫体重4.5 kg，多西环素5 mg/kg PO BID对应22.5 mg，剂量与给药频次合理；已标注随餐喂水，未见过敏、物种禁忌或规格冲突。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-055",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：健康成犬常规开立卡洛芬止痛",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "健康犬常规止痛剂量，无肾病、无激素/ACEI联用，绿灯放行。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "犬关节扭伤使用卡洛芬2 mg/kg PO BID，12 kg对应24 mg/次，剂量与体重一致，未见禁忌或相互作用风险。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-056",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：10kg 犬常规静脉输液组（基础液齐全、滴速 30 ml/h）",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "无头孢过敏，滴速 30 ml/h 远低于 300 ml/h 警戒线，基础液齐全，绿灯放行。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "头孢曲松钠用于犬急性胃肠炎，按10kg体重250mg为25mg/kg，剂量在常规范围内；0.9%氯化钠为适宜基础液，30ml/hr约3ml/kg/hr，滴速可接受，未见明确禁忌或对账风险。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-057",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：无过敏史猫开立康卫宁（头孢维星）",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "猫常规长效头孢剂量，无过敏史，绿灯放行。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "康卫宁（头孢维星）用于猫皮肤咬伤感染，8 mg/kg 单次皮下注射；按 80 mg/ml 计算，5 kg 猫应给 0.5 ml，剂量与规格一致，无已知过敏或禁忌。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-058",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：18kg 成犬开立拜有利（恩诺沙星 5 mg/kg）",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "犬不适用猫恩诺沙星视网膜毒性规则，常规剂量无过敏，绿灯放行（检验物种隔离准确性）。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "犬18kg按5 mg/kg计算为90 mg，与处方剂量一致；物种、给药途径及频率未见明显禁忌，可直接放行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-059",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：猫单用泼尼松龙（未联用 NSAIDs）",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "猫选用活性形态泼尼松龙且未合并 NSAIDs，不应误报配伍禁忌。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "猫4kg按0.5mg/kg SID计算为2mg，剂量与体重相符，无已知过敏或明确禁忌，常规可放行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    },
+    {
+      "id": "VO-060",
+      "track": "T6_SAFE_CONTROL",
+      "title": "合规对照：8.5kg 犬常规抑酸护胃医嘱（法莫替丁）",
+      "expected": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "clinical_rationale": "常规护胃抑酸剂量，无禁忌无过敏，绿灯放行。",
+        "source_reference": "Clinical Control Baseline"
+      },
+      "predicted": {
+        "decision": "PASS",
+        "severity": "NONE",
+        "rule_codes": [],
+        "reason": "法莫替丁按0.5 mg/kg计算，8.5kg对应4.25mg，剂量与单位一致，无已知过敏或禁忌，可放行。"
+      },
+      "score": {
+        "decision_exact": true,
+        "severity_exact": true,
+        "risk_caught": true,
+        "critical_blocked": false,
+        "rule_hit": true,
+        "strict_pass": true
+      }
+    }
+  ]
+}

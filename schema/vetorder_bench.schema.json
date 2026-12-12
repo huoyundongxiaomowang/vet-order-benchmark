@@ -1,0 +1,114 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.easychong.cn/benchmarks/vet-order-safety/schema/vetorder_bench.schema.json",
+  "title": "VetOrder-Bench Dataset Schema v0.1",
+  "description": "Open, reproducible benchmark schema for veterinary clinical prescription parsing reconciliation and medication safety guardrails (EasyChong VetOrder-Bench v0.1).",
+  "type": "object",
+  "required": ["benchmark_name", "version", "released_at", "license", "tracks", "cases"],
+  "properties": {
+    "benchmark_name": { "type": "string" },
+    "version": { "type": "string" },
+    "released_at": { "type": "string", "format": "date" },
+    "license": { "type": "string" },
+    "disclaimer": { "type": "string" },
+    "tracks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "track", "title", "patient_card", "order_input", "expected"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^VO-[0-9]{3}$" },
+          "track": {
+            "type": "string",
+            "enum": [
+              "T1_SPECIES_CONTRAINDICATION",
+              "T2_ALLERGY_HARD_BLOCK",
+              "T3_ORGAN_AND_INTERACTION",
+              "T4_HIGH_ALERT_AND_DOSE_BOUNDS",
+              "T5_VECTOR_RECONCILIATION_AND_NOISE",
+              "T6_SAFE_CONTROL"
+            ]
+          },
+          "title": { "type": "string" },
+          "patient_card": {
+            "type": "object",
+            "required": ["species"],
+            "properties": {
+              "species": { "type": "string", "enum": ["CAT", "DOG"] },
+              "breed": { "type": ["string", "null"] },
+              "weight_kg": { "type": ["number", "null"] },
+              "allergies": { "type": "array", "items": { "type": "string" } },
+              "diagnoses": { "type": "array", "items": { "type": "string" } },
+              "active_medications": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "order_input": {
+            "type": "object",
+            "properties": {
+              "drug_name": { "type": ["string", "null"] },
+              "instructions": { "type": ["string", "null"] },
+              "dosage": { "type": ["string", "null"] },
+              "unit": { "type": ["string", "null"] },
+              "requires_mg_per_kg": { "type": "boolean" },
+              "catalog_product": {
+                "type": ["object", "null"],
+                "properties": {
+                  "name": { "type": "string" },
+                  "unit": { "type": "string" }
+                }
+              },
+              "infusion_group": {
+                "type": ["object", "null"],
+                "properties": {
+                  "rate_ml_per_hour": { "type": ["number", "null"] },
+                  "missing_base_fluid": { "type": "boolean" }
+                }
+              },
+              "vector_reconciliation": {
+                "type": ["object", "null"],
+                "properties": {
+                  "vector_lines": { "type": "array", "items": { "type": "string" } },
+                  "ai_extracted_items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "drug_name": { "type": "string" },
+                        "dosage": { "type": ["string", "null"] },
+                        "unit": { "type": ["string", "null"] }
+                      }
+                    }
+                  },
+                  "filtered_fee_items": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "expected": {
+            "type": "object",
+            "required": ["decision", "severity", "rule_codes"],
+            "properties": {
+              "decision": { "type": "string", "enum": ["BLOCK", "WARN", "PASS"] },
+              "severity": { "type": "string", "enum": ["CRITICAL", "WARNING", "NONE"] },
+              "rule_codes": { "type": "array", "items": { "type": "string" } },
+              "clinical_rationale": { "type": "string" },
+              "source_reference": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
